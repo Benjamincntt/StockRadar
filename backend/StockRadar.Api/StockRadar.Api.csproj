@@ -16,6 +16,8 @@
 
   <ItemGroup>
     <Content Update="Data\su-kien-quyen.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Cấu hình máy dev (chuỗi kết nối DB local) không được lên server qua bản publish. -->
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
   </ItemGroup>
 
   <ItemGroup>
