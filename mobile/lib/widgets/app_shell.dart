@@ -154,10 +154,7 @@ class AppTopBar extends StatelessWidget {
                       ),
                     if (auth.isLoggedIn)
                       IconButton(
-                        onPressed: () async {
-                          await auth.logout(goMay: true);
-                          if (context.mounted) context.go('/login');
-                        },
+                        onPressed: () => _dangXuat(context, auth),
                         icon: const Icon(Icons.logout, size: 18),
                         tooltip: 'Đăng xuất',
                         style: IconButton.styleFrom(
@@ -194,6 +191,43 @@ class AppTopBar extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Hỏi đăng xuất máy này hay mọi máy, rồi thu hồi phiên trên server và về màn đăng nhập (spec 022).
+  ///
+  /// [auth] dịch vụ phiên đăng nhập. Đăng xuất mọi máy lỗi mạng thì báo lỗi và giữ phiên để thử lại.
+  Future<void> _dangXuat(BuildContext context, AuthService auth) async {
+    final dangXuatMoiMay = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Đăng xuất'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Đăng xuất máy này'),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Đăng xuất mọi máy (khi mất máy)'),
+          ),
+        ],
+      ),
+    );
+    if (dangXuatMoiMay == null || !context.mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      if (dangXuatMoiMay) {
+        await auth.logoutAllDevices();
+      } else {
+        await auth.logout(goMay: true, revokeOnServer: true);
+      }
+    } on ApiException catch (loi) {
+      messenger.showSnackBar(SnackBar(
+        content: Text('Chưa đăng xuất được mọi máy: ${ApiClient.friendlyMessage(loi.message, loi.statusCode)}'),
+      ));
+      return;
+    }
+    if (context.mounted) context.go('/login');
   }
 
   /// Gửi tin thử rồi báo kết quả; nhắc bật quyền và tắt tối ưu pin khi cần (US1 AC4, edge vivo).

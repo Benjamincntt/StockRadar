@@ -4,6 +4,7 @@ class AuthUser {
     required this.email,
     required this.displayName,
     required this.token,
+    this.refreshToken,
   });
 
   final String userId;
@@ -11,11 +12,15 @@ class AuthUser {
   final String displayName;
   final String token;
 
+  /// Token làm mới (spec 022); null khi server không cấp, ví dụ tài khoản khách.
+  final String? refreshToken;
+
   factory AuthUser.fromJson(Map<String, dynamic> json) => AuthUser(
         userId: json['userId']?.toString() ?? '',
         email: json['email'] as String? ?? '',
         displayName: json['displayName'] as String? ?? '',
         token: json['token'] as String? ?? '',
+        refreshToken: json['refreshToken'] as String?,
       );
 }
 

@@ -5,7 +5,7 @@ Mobile client cho StockRadar — giao diện giống mobile web (Obsidian Flow /
 ## Tính năng
 
 - 4 tab: Trang chủ, Lệnh realtime, Watchlist, Phân tích chỉ báo
-- Đăng nhập / đăng ký (JWT)
+- Đăng nhập giữ 30 ngày: token lưu trong vùng mã hoá (`flutter_secure_storage`), tự làm mới khi hết hạn (spec 022)
 - Chi tiết mã + biểu đồ giá
 - Dark / light theme
 

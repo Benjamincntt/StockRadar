@@ -25,8 +25,12 @@ class ApiClient {
   final http.Client _client;
   String? _token;
 
-  /// Gọi khi server trả 401 cho request có gửi token — token đã hết hạn hoặc bị từ chối.
+  /// Gọi khi server trả 401 cho request có gửi token mà làm mới phiên cũng không được.
   void Function()? onUnauthorized;
+
+  /// Gọi khi request có token nhận 401: AuthService làm mới phiên rồi trả token truy cập mới.
+  /// Trả null nếu phiên đã hết hẳn; ném ApiException nếu lỗi mạng (không coi là hết phiên).
+  Future<String?> Function()? onRefreshNeeded;
 
   void setToken(String? token) => _token = token;
 
@@ -129,32 +133,21 @@ class ApiClient {
     Map<String, String>? headers,
     T Function(Map<String, dynamic> json)? map,
     T Function(List<dynamic> json)? mapList,
+    bool isAuthEndpoint = false,
   }) async {
-    final reqHeaders = <String, String>{'Accept': 'application/json'};
     final sentToken = _token != null && _token!.isNotEmpty;
-    if (sentToken) {
-      reqHeaders['Authorization'] = 'Bearer $_token';
-    }
-    if (headers != null) reqHeaders.addAll(headers);
-    if (body != null) reqHeaders['Content-Type'] = 'application/json';
+    var streamed = await _send(method, _uri(path, query), body, headers, _token);
 
-    final uri = _uri(path, query);
-    late final http.Response streamed;
-    try {
-      final response = await _client.send(
-        http.Request(method, uri)
-          ..headers.addAll(reqHeaders)
-          ..body = body == null ? '' : jsonEncode(body),
-      );
-      streamed = await http.Response.fromStream(response);
-    } on SocketException catch (e) {
-      throw ApiException('Không kết nối được server (${ApiConfig.baseUrl}): ${e.message}');
-    } on HttpException catch (e) {
-      throw ApiException('Lỗi mạng: ${e.message}');
-    }
-
-    if (streamed.statusCode == 401 && sentToken) {
-      onUnauthorized?.call();
+    // DO-NOT-CHANGE: endpoint đăng nhập / làm mới / thu hồi không được đi vào vòng làm mới, nếu không 401 của chính
+    // nó sẽ gọi làm mới lần nữa và lặp vô hạn.
+    if (streamed.statusCode == 401 && sentToken && !isAuthEndpoint) {
+      final newToken = await onRefreshNeeded?.call();
+      if (newToken != null) {
+        streamed = await _send(method, _uri(path, query), body, headers, newToken);
+      }
+      if (newToken == null || streamed.statusCode == 401) {
+        onUnauthorized?.call();
+      }
     }
 
     if (mapList != null) {
@@ -166,11 +159,67 @@ class ApiClient {
     return json as T;
   }
 
-  Future<AuthUser> login(String email, String password) => _request(
+  /// Gửi một request HTTP, không xử lý 401.
+  ///
+  /// [token] token truy cập gắn vào header Authorization; null thì không gắn.
+  /// Trả về phản hồi đã đọc hết body; ném ApiException khi lỗi mạng.
+  Future<http.Response> _send(
+    String method,
+    Uri uri,
+    Map<String, dynamic>? body,
+    Map<String, String>? headers,
+    String? token,
+  ) async {
+    final requestHeaders = <String, String>{'Accept': 'application/json'};
+    if (token != null && token.isNotEmpty) {
+      requestHeaders['Authorization'] = 'Bearer $token';
+    }
+    if (headers != null) requestHeaders.addAll(headers);
+    if (body != null) requestHeaders['Content-Type'] = 'application/json';
+    try {
+      final response = await _client.send(
+        http.Request(method, uri)
+          ..headers.addAll(requestHeaders)
+          ..body = body == null ? '' : jsonEncode(body),
+      );
+      return await http.Response.fromStream(response);
+    } on SocketException catch (e) {
+      throw ApiException('Không kết nối được server (${ApiConfig.baseUrl}): ${e.message}');
+    } on HttpException catch (e) {
+      throw ApiException('Lỗi mạng: ${e.message}');
+    }
+  }
+
+  /// Đăng nhập; [deviceId] để server cấp token làm mới gắn với máy này (spec 022).
+  Future<AuthUser> login(String email, String password, String deviceId) => _request(
         'POST',
         '/auth/tokens',
-        body: {'email': email, 'password': password},
+        body: {'email': email, 'password': password, 'deviceId': deviceId},
         map: AuthUser.fromJson,
+        isAuthEndpoint: true,
+      );
+
+  /// Đổi token làm mới lấy cặp token mới; server trả 401 nếu phiên đã hết hoặc bị thu hồi.
+  Future<AuthUser> refreshSession(String refreshToken, String deviceId) => _request(
+        'POST',
+        '/auth/tokens/refresh',
+        body: {'refreshToken': refreshToken, 'deviceId': deviceId},
+        map: AuthUser.fromJson,
+        isAuthEndpoint: true,
+      );
+
+  /// Thu hồi phiên của máy này trên server (nút Đăng xuất).
+  Future<void> revokeSession() => _request<Map<String, dynamic>>(
+        'POST',
+        '/auth/tokens/revoke',
+        isAuthEndpoint: true,
+      );
+
+  /// Thu hồi mọi phiên trên mọi máy (dùng khi mất máy).
+  Future<void> revokeAllSessions() => _request<Map<String, dynamic>>(
+        'POST',
+        '/auth/tokens/revoke-all',
+        isAuthEndpoint: true,
       );
 
   Future<AuthUser> register(String email, String password, String displayName) => _request(
