@@ -273,6 +273,7 @@ Mô hình hiện tại có **13 bảng** (`ApplicationDbContextModelSnapshot.cs`
 | `NhatKyTinHieuBoQua` | `nhat-ky/tin-hieu/.../bo-qua` | Lọc tín hiệu V3 |
 | `Watchlists` / `WatchlistItems` | Watchlists API | Màn Watchlist |
 | `Users` | `auth/tokens`, `users` | Đăng nhập |
+| `RefreshToken` | `auth/tokens`, `auth/tokens/refresh`, `/revoke`, `/revoke-all` | Giữ đăng nhập 30 ngày (spec 022); chỉ lưu bản băm SHA-256 |
 | `ThietBiNhanThongBao` | `thiet-bi/*` | Push FCM |
 | `JobRunStatuses` | `JobStatusService` (Job 1, V3) | `GET /market/jobs`, `/history/status` |
 

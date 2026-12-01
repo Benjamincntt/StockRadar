@@ -17,18 +17,20 @@ internal sealed class BcryptPasswordHasher : IPasswordHasher
 
 internal sealed class JwtTokenService(IOptions<JwtOptions> options) : ITokenService
 {
-    public string CreateToken(UserAccount user)
+    public string CreateToken(UserAccount user, Guid? sessionId = null)
     {
         var jwt = options.Value;
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Secret));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        var claims = new[]
+        var claims = new List<Claim>
         {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Name, user.DisplayName)
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Email, user.Email),
+            new(ClaimTypes.Name, user.DisplayName)
         };
+        if (sessionId is not null)
+            claims.Add(new Claim(AuthClaims.SessionId, sessionId.Value.ToString()));
 
         var token = new JwtSecurityToken(
             issuer: jwt.Issuer,

@@ -59,6 +59,7 @@ Bắt buộc sửa:
 
 - `ConnectionStrings:DefaultConnection` — user/password SQL (cùng server PhuKienTuiLoc)
 - `Jwt:Secret` — chuỗi bí mật ≥ 32 ký tự
+- `Jwt:ExpiryMinutes` — **30** (spec 022). Để 1440 thì token truy cập vẫn sống 24 giờ dù đã có token làm mới. Đổi xong phải `systemctl restart stockradar.service`
 - `MarketData:SyncApiKey` — khóa sync job (giữ bí mật)
 
 Sau đó:

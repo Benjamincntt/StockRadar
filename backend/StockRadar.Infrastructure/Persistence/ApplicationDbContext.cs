@@ -23,6 +23,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
     public DbSet<ViTheV3Entity> ViTheV3 => Set<ViTheV3Entity>();
     public DbSet<ChiSoNgayV3Entity> ChiSoNgayV3 => Set<ChiSoNgayV3Entity>();
     public DbSet<ThietBiNhanThongBaoEntity> ThietBiNhanThongBao => Set<ThietBiNhanThongBaoEntity>();
+    public DbSet<RefreshTokenEntity> RefreshTokens => Set<RefreshTokenEntity>();
 
     // === Nến 1 phút theo phiên (spec 017) — V3 không đọc hai bảng này ===
     public DbSet<NenPhutTheoPhienEntity> NenPhutTheoPhien => Set<NenPhutTheoPhienEntity>();
@@ -86,6 +87,28 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
             cauHinh.HasIndex(may => may.Token).IsUnique();
             cauHinh.HasIndex(may => may.UserId);
             cauHinh.HasOne<UserEntity>().WithMany().HasForeignKey(may => may.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<RefreshTokenEntity>(cauHinh =>
+        {
+            cauHinh.ToTable("RefreshToken");
+            cauHinh.HasKey(token => token.Id);
+            cauHinh.Property(token => token.TokenHash).HasMaxLength(64).IsRequired();
+            cauHinh.Property(token => token.DeviceId).HasMaxLength(128).IsRequired();
+            cauHinh.Property(token => token.RevokedReason).HasMaxLength(64);
+            cauHinh.Property(token => token.CreatedAtUtc).HasPrecision(3);
+            cauHinh.Property(token => token.LastUsedAtUtc).HasPrecision(3);
+            cauHinh.Property(token => token.ExpiresAtUtc).HasPrecision(3);
+            cauHinh.Property(token => token.RevokedAtUtc).HasPrecision(3);
+            // DO-NOT-CHANGE: bỏ concurrency token thì hai request làm mới cùng lúc đều được cấp token mới từ một token cũ.
+            cauHinh.Property(token => token.ConcurrencyStamp).IsConcurrencyToken();
+            cauHinh.HasIndex(token => token.TokenHash).IsUnique();
+            cauHinh.HasIndex(token => new { token.UserId, token.ExpiresAtUtc });
+            cauHinh.HasIndex(token => token.FamilyId);
+            cauHinh.HasIndex(token => token.ExpiresAtUtc);
+            cauHinh.HasIndex(token => token.ReplacedByTokenId);
+            cauHinh.HasOne<UserEntity>().WithMany().HasForeignKey(token => token.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 

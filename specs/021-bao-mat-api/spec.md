@@ -22,7 +22,7 @@
 - **G2**: hub SignalR `/hubs/market` giữ không cần đăng nhập. Hub chỉ đẩy giá thị trường công khai; bắt token cho WebSocket phải đưa token qua query string, mà nginx ghi query string vào access log — rò token vào log.
 - **G3**: đóng đăng ký bằng cấu hình `Auth:ChoPhepDangKy`, mặc định `false`.
 - **G4**: giới hạn đăng nhập 5 lần / 60 giây / IP.
-- **G5**: không đổi thời hạn JWT (1440 phút).
+- **G5**: không đổi thời hạn JWT (1440 phút). **Đã bị thay** bởi [spec 022](../022-giu-dang-nhap/spec.md) (30/11/2026): token truy cập 30 phút, giữ đăng nhập bằng token làm mới 30 ngày.
 
 ## Luật đã cài
 
@@ -43,6 +43,7 @@
 | Endpoint | Kiểu | Lý do |
 |---|---|---|
 | `POST /api/v1/auth/tokens` | `[AllowAnonymous]` | cửa vào duy nhất |
+| `POST /api/v1/auth/tokens/refresh` | `[AllowAnonymous]` + rate limit `"lam-moi-phien"` 10/60 giây/IP | thêm bởi spec 022: token truy cập có thể đã hết hạn lúc làm mới |
 | `POST /api/v1/users` | `[AllowAnonymous]` | trả 403 "Đăng ký đã tắt" thay vì 401 gây khó hiểu |
 | `POST /api/v1/market/jobs/*` (12 action POST) | `[AllowAnonymous]` + sync key/JWT admin | script và nút chạy job gọi bằng `X-Sync-Key`, không có JWT |
 | `GET /` · `GET /api/v1` | `.AllowAnonymous()` | chỉ chỉ đường, không dữ liệu |
@@ -64,6 +65,6 @@
 - `WatchlistService` không tự lọc theo người dùng, nhưng `EfWatchlistListRepository` lọc theo `ICurrentUserService.UserId` ở mọi truy vấn → dữ liệu watchlist của người khác không đọc được. Không sửa trong việc này.
 - Rate limit là fixed window trong bộ nhớ của một tiến trình: restart API xoá bộ đếm; nhiều instance thì mỗi instance đếm riêng.
 - Web frontend không có route guard: chưa đăng nhập vào `/` sẽ thấy khung lỗi 401 (có sẵn `/login`). Ngoài phạm vi việc này.
-- Không đổi thời hạn JWT, không bắt token cho hub.
+- Không bắt token cho hub. Thời hạn JWT do spec 022 đổi (G5 đã bị thay).
 
 Kết quả backtest/kiểm thử không phải lời khuyên đầu tư.

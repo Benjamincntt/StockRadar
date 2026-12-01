@@ -90,6 +90,7 @@ API trigger (header `X-Sync-Key`): `POST /api/v1/market/jobs/{history|history/ni
 | | `GET /stocks/{symbol}/v3` | Tín hiệu V3 mới nhất của 1 mã (mảng rỗng nếu chưa có) |
 | | `PATCH /stocks/{symbol}/sector` · `GET|POST /stocks/{symbol}/rights-events` | Sửa ngành · sự kiện quyền |
 | Khác | `GET /sectors/catalog` · `POST /thiet-bi/dang-ky|go|gui-thu` · `POST /auth/tokens` · `POST /users` | Ngành · thiết bị nhận push · đăng nhập · đăng ký |
+| | `POST /auth/tokens/refresh` · `POST /auth/tokens/revoke` · `POST /auth/tokens/revoke-all` | Làm mới phiên · đăng xuất máy này · đăng xuất mọi máy (spec 022) |
 
 ## 7. UI structure
 

@@ -97,8 +97,21 @@ public sealed class ApiBaoMatTests
         public Task<AuthResult?> LoginAsync(
             string email,
             string password,
+            string? deviceId = null,
             CancellationToken cancellationToken = default)
             => Task.FromResult<AuthResult?>(null);
+
+        public Task<AuthResult?> RefreshAsync(
+            string refreshToken,
+            string deviceId,
+            CancellationToken cancellationToken = default)
+            => Task.FromResult<AuthResult?>(null);
+
+        public Task<bool> RevokeSessionAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default)
+            => Task.FromResult(false);
+
+        public Task RevokeAllSessionsAsync(Guid userId, CancellationToken cancellationToken = default)
+            => Task.CompletedTask;
     }
 
     private sealed class SuKienQuyenGia : IDichVuSuKienQuyen

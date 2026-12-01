@@ -23,7 +23,10 @@ Domain → Application → Infrastructure → Api
 | POST | `/api/v1/watchlist-items` | Thêm mã (body `{symbol}`) |
 | DELETE | `/api/v1/watchlist-items/{symbol}` | Xóa mã → 404 nếu không có |
 | POST | `/api/v1/users` | Đăng ký → **201 Created** |
-| POST | `/api/v1/auth/tokens` | Đăng nhập → JWT |
+| POST | `/api/v1/auth/tokens` | Đăng nhập → JWT; gửi kèm `deviceId` thì trả thêm `refreshToken` |
+| POST | `/api/v1/auth/tokens/refresh` | Đổi token làm mới lấy cặp token mới → 401 nếu phiên đã hết / bị thu hồi |
+| POST | `/api/v1/auth/tokens/revoke` | Đăng xuất máy này → **204** |
+| POST | `/api/v1/auth/tokens/revoke-all` | Đăng xuất mọi máy → **204** |
 
 Lỗi trả `application/problem+json` (RFC 7807).
 

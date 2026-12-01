@@ -16,7 +16,9 @@ public sealed class JwtOptions
     public string Issuer { get; set; } = "StockRadar";
     public string Audience { get; set; } = "StockRadar.Client";
     public string Secret { get; set; } = "dev-secret-change-in-production-min-32-chars!!";
-    public int ExpiryMinutes { get; set; } = 1440;
+    public int ExpiryMinutes { get; set; } = 30;
+    public int RefreshTokenDays { get; set; } = 30;
+    public int ClockSkewSeconds { get; set; } = 60;
 }
 
 public sealed class MarketDataOptions

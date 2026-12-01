@@ -68,7 +68,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = jwt.Issuer,
             ValidAudience = jwt.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Secret))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Secret)),
+            // LIMIT: không đặt thì .NET mặc định cho lố 5 phút, token 30 phút thành 35 phút và token đã thu hồi sống thêm 5 phút.
+            ClockSkew = TimeSpan.FromSeconds(jwt.ClockSkewSeconds)
         };
     });
 builder.Services.AddAuthorization(options =>
@@ -89,6 +91,16 @@ builder.Services.AddRateLimiter(options =>
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 5,
+                Window = TimeSpan.FromSeconds(60),
+                QueueLimit = 0
+            }));
+    // SECURITY: chặn dò token làm mới — 10 lần/60 giây cho mỗi IP (spec 022, A10).
+    options.AddPolicy("lam-moi-phien", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            context.Connection.RemoteIpAddress?.ToString() ?? "khong-ro-ip",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
                 Window = TimeSpan.FromSeconds(60),
                 QueueLimit = 0
             }));

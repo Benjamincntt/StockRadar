@@ -167,6 +167,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
         services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddScoped<IRefreshTokenStore, EfRefreshTokenStore>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
 
         services.AddSingleton<INguonSuKienQuyen, FileNguonSuKienQuyen>();
