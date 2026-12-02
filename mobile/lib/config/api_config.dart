@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 /// API / Hub / Sync — khớp mobile web.
 class ApiConfig {
-  static const String productionHost = 'http://103.226.248.6';
+  static const String productionHost = 'https://juice.io.vn';
   static const String defaultSyncKey = 'dev-sync-key-change-me';
 
   static String get baseUrl {

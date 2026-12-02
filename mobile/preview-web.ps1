@@ -10,7 +10,7 @@ $root = $PSScriptRoot
 Set-Location $root
 
 if ($Production) {
-    $ApiBase = "http://103.226.248.6/api/v1"
+    $ApiBase = "https://juice.io.vn/api/v1"
 }
 
 if (-not $env:PUB_CACHE) { $env:PUB_CACHE = "D:\DevTools\pub-cache" }

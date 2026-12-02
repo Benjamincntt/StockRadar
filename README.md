@@ -83,7 +83,7 @@ UI: http://localhost:5173
 
 ## Deploy lên server (Gdata / PhuKienTuiLoc)
 
-Cùng máy với AnTea (`baobiantea.com`), server **`103.226.248.6`** (LAN `192.168.200.20`), subdomain **`stock.baobiantea.com`**, API port **5281**.
+Cùng máy với AnTea (`baobiantea.com`), server **`103.226.248.6`**, tên miền **`juice.io.vn`** (HTTPS; `stock.baobiantea.com` chuyển hướng sang), API port **5281**.
 
 Xem chi tiết: [`docs/build-and-deploy.md`](docs/build-and-deploy.md)
 

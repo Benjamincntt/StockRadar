@@ -17,7 +17,7 @@
 | `mobile/` | Flutter (go_router) |
 | `scripts/` | `ship-all.ps1` (deploy) |
 
-Production: API `http://103.226.248.6/api/v1` · Web `https://stock.baobiantea.com/` · API local `http://localhost:5280`.
+Production: API `https://juice.io.vn/api/v1` · Web `https://juice.io.vn/` · API local `http://localhost:5280`.
 
 ## 2. Pipeline hiện tại (sau spec 016)
 

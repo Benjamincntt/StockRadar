@@ -97,18 +97,18 @@ adb install D:\Source\StockRadar\mobile\build\app\outputs\flutter-apk\app-releas
 
 ## API mặc định (native)
 
-APK release trỏ production qua IP public (DNS `stock.baobiantea.com` chưa có):
+APK release trỏ production:
 
-`http://103.226.248.6/api/v1`
+`https://juice.io.vn/api/v1`
 
-Khi đã cấu hình subdomain + HTTPS, sửa `lib/config/api_config.dart` rồi build lại APK.
+Đổi host thì sửa `productionHost` trong `lib/config/api_config.dart` rồi build lại APK.
 
 ## Chạy trên emulator / máy thật (dev)
 
 ```powershell
 flutter pub get
 flutter devices
-flutter run --dart-define=API_BASE=https://stock.baobiantea.com/api/v1
+flutter run --dart-define=API_BASE=https://juice.io.vn/api/v1
 ```
 
 ## Flutter Web (tùy chọn)

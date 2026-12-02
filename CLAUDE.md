@@ -26,7 +26,7 @@ Chỉ sửa bề mặt tối thiểu để đạt ý định đã duyệt. Khôn
 **3. Gate trọng yếu → Spec Kit.**  
 Đổi luật chọn mã, cổng lọc, kịch bản V3, ngưỡng bán, pipeline job, hay route API mới → dừng và dùng `/speckit-specify` trước. Không implement thẳng từ chat.
 
-Monorepo: **.NET API** + **Flutter mobile** + **React web**. Production API: `http://103.226.248.6/api/v1`, dev `:5280`.
+Monorepo: **.NET API** + **Flutter mobile** + **React web**. Production: `https://juice.io.vn` (web) · API `https://juice.io.vn/api/v1`, dev `:5280`.
 
 ## Cấu trúc (chỉ mở khi cần)
 
@@ -52,6 +52,7 @@ Chi tiết: [`docs/domain/pipeline-jobs.md`](./docs/domain/pipeline-jobs.md).
 | Buy Score / Top / hiển thị | **ĐÃ GỠ** (spec 016) — Buy Score, Entry, TradeState không còn; cách V1 làm: [`docs/features/v1-archive/02-cham-diem.md`](./docs/features/v1-archive/02-cham-diem.md) |
 | V3 Scenario Engine (bộ kịch bản P1++) | [`specs/012-v3-scenario-engine/spec.md`](./specs/012-v3-scenario-engine/spec.md) · luật chuẩn: [`docs/features/v3-scenario-engine/research/`](./docs/features/v3-scenario-engine/research/) (normative) |
 | Luồng bán V3 (realtime trên giá khớp) | Phụ lục A/C spec 012 · `V3LuatBanThucTe` — bán khi giá khớp ≥ max(chạm MAn, giá vào ×1,004); không chờ giá đóng cửa |
+| Giữ đăng nhập 30 ngày (refresh token) | [`specs/022-giu-dang-nhap/spec.md`](./specs/022-giu-dang-nhap/spec.md) · token truy cập 30 phút, token làm mới 30 ngày từ lần dùng gần nhất, xoay vòng mỗi lần làm mới · bảng `RefreshToken` · `POST /api/v1/auth/tokens/refresh`, `/revoke`, `/revoke-all` · mobile lưu token bằng `flutter_secure_storage` |
 | Danh mục V3 chạy theo lệnh thật | [`specs/014-v3-real-portfolio/spec.md`](./specs/014-v3-real-portfolio/spec.md) · nhịp 16:00 thêm bước đối chiếu Nhật ký (`V3DoiChieuNhatKy`), ghi đè `ViTheV3` theo `V3:TaiKhoanDanhMuc` |
 | MA stack & pha tăng trưởng | **ĐÃ GỠ** (spec 016) — tombstone: [`docs/domain/ma-stack-and-market-phase.md`](./docs/domain/ma-stack-and-market-phase.md) | Còn sống: MA50 chỉ số (`ChiSoNgayV3`) + `NguongChamMa` của V3 |
 | flatBox / Darvas | **ĐÃ GỠ** (spec 016) — tombstone: [`docs/domain/base-price-flatbox.md`](./docs/domain/base-price-flatbox.md) |
@@ -96,6 +97,7 @@ Skill được nạp tự động khi gọi đúng tên. Nạp skill **trước*
 | **Frontend web (React/Vite)** | `frontend-web-dev` |
 | **UI/UX review** | `ui-ux-review` |
 | **Browser QA / smoke** | `browser-qa-execution` |
+| **Kiểm luồng API local sau khi sửa backend** | `sr-verify` |
 | **Viết / review test xUnit** | `test-automation-dotnet` |
 | **Trước khi ship** | `release-deploy-gate` |
 | **Config / secrets / appsettings** | `secrets-config-review` |

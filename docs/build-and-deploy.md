@@ -5,8 +5,8 @@ StockRadar chạy **song song** với AnTea — API riêng port **5281**, fronte
 | App | Port nội bộ | URL public (mặc định) |
 |-----|-------------|------------------------|
 | PhuKienTuiLoc API | 5280 | `https://baobiantea.com/api/` |
-| StockRadar API | 5281 | `https://stock.baobiantea.com/api/` |
-| StockRadar UI | — | `https://stock.baobiantea.com/` |
+| StockRadar API | 5281 | `https://juice.io.vn/api/` |
+| StockRadar UI | — | `https://juice.io.vn/` |
 
 ---
 
@@ -75,12 +75,9 @@ Migration DB tự chạy khi API khởi động (`DatabaseInitializer`).
 
 ## Bước 4 — DNS + HTTPS
 
-1. Trỏ A record `stock.baobiantea.com` → IP public server Gdata
-2. SSL:
+Tên miền `juice.io.vn` đặt sau Cloudflare (DNS + proxy, SSL Full (strict); cert Let's Encrypt ở server, tự gia hạn; `stock.baobiantea.com` và IP trần chuyển 301 sang đây): làm theo bước 5 trong [`scripts/bao-mat/README.md`](../scripts/bao-mat/README.md) — script `05-ten-mien-juice.sh`.
 
-```bash
-certbot --nginx -d stock.baobiantea.com
-```
+Lưu ý: `deploy-remote.ps1 -Action setup` ghi đè nginx bằng `scripts/nginx-stockradar.conf` (không HTTPS) — chạy lại bước 5 sau mỗi lần setup.
 
 3. Deploy lại:
 
@@ -115,7 +112,7 @@ flutter build apk --release
 # APK: mobile\build\app\outputs\flutter-apk\app-release.apk
 ```
 
-API production: `http://103.226.248.6/api/v1` (mặc định trong app).
+API production: `https://juice.io.vn/api/v1` (mặc định trong app).
 
 ---
 
@@ -145,7 +142,7 @@ sudo systemctl restart stockradar
 systemctl status stockradar
 journalctl -u stockradar -n 50 --no-pager
 curl -s http://127.0.0.1:5281/api/v1/market | head
-curl -I http://stock.baobiantea.com/
+curl -I https://juice.io.vn/
 ```
 
 | URL | Kỳ vọng |
@@ -174,7 +171,7 @@ Từ máy có quyền gọi API (header `X-Sync-Key`):
 
 ```bash
 curl -X POST -H "X-Sync-Key: YOUR_SYNC_KEY" \
-  https://stock.baobiantea.com/api/v1/market/jobs/history
+  https://juice.io.vn/api/v1/market/jobs/history
 ```
 
 Hoặc từ repo: `scripts/run-backfill.ps1` (sửa `pipeline-config.json` trỏ `api_base_url` tới domain production).

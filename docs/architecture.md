@@ -33,7 +33,7 @@ flowchart TB
     end
 
     subgraph OUT["Output cuối"]
-        WEB["Web stock.baobiantea.com"]
+        WEB["Web juice.io.vn"]
         MOB["Mobile JUICE APK"]
     end
 
@@ -55,7 +55,7 @@ V1 (phân tích Top, Buy Score, xếp hạng ML/HPO, radar trong phiên, theo d�
 
 **Monorepo:** `backend/` (.NET 10 API) · `frontend/` (Vite React) · `mobile/` (Flutter) · `scripts/` (deploy).
 
-**Production:** API `http://103.226.248.6/api/v1` · Web `https://stock.baobiantea.com/` · Deploy `.\scripts\ship-all.ps1`.
+**Production:** API `https://juice.io.vn/api/v1` · Web `https://juice.io.vn/` · Deploy `.\scripts\ship-all.ps1`.
 
 ---
 

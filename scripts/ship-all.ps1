@@ -15,7 +15,7 @@ param(
     [string]$Branch = "master",
     [string]$Server = "root@103.226.248.6",
     [string]$SshKey = "D:\ssh\id_rsa",
-    [string]$Domain = "stock.baobiantea.com",
+    [string]$Domain = "juice.io.vn",
     [ValidateSet("all", "fe", "be")]
     [string]$DeployAction = "be"
 )
